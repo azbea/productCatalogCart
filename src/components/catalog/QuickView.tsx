@@ -153,7 +153,7 @@ export function QuickView({
                   <IconButton
                     label="Previous product image"
                     variant="surface"
-                    size="sm"
+                    size="md"
                     onClick={() =>
                       setSelectedIndex(
                         (prev) =>
@@ -169,7 +169,7 @@ export function QuickView({
                   <IconButton
                     label="Next product image"
                     variant="surface"
-                    size="sm"
+                    size="md"
                     onClick={() =>
                       setSelectedIndex(
                         (prev) => (prev + 1) % galleryImages.length,
@@ -297,13 +297,13 @@ export function QuickView({
               )}
 
               <div className="flex items-center gap-3">
-                <div className="inline-flex h-12 items-center rounded-full border border-line-strong bg-bg px-1">
+                <div className="inline-flex h-12 items-center rounded-full border border-line-strong bg-bg px-0.5">
                   <button
                     type="button"
                     disabled={remainingStock === 0 || clampedAmount <= 1}
                     onClick={() => setAmount((prev) => Math.max(1, prev - 1))}
                     aria-label="Decrease quantity to add"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                   >
                     <Minus aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
@@ -324,7 +324,7 @@ export function QuickView({
                       setAmount((prev) => Math.min(remainingStock, prev + 1))
                     }
                     aria-label="Increase quantity to add"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                   >
                     <Plus aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>

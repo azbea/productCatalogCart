@@ -56,15 +56,15 @@ export function CartLine({
           <IconButton
             label={`Remove ${product.title} from bag`}
             variant="ghost"
-            size="sm"
+            size="md"
             onClick={() => onRemove(product.id)}
-            className="-mr-1.5 text-ink-muted hover:text-danger"
+            className="-mr-2 -mt-1 text-ink-muted hover:text-danger"
           >
             <Trash2 aria-hidden="true" className="h-4 w-4" />
           </IconButton>
         </div>
 
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <QuantityStepper
             productTitle={product.title}
             quantity={quantity}

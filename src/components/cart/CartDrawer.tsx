@@ -221,7 +221,7 @@ export function CartDrawer({
                   <div className="flex items-center gap-2">
                     <Button
                       variant="ghost"
-                      size="sm"
+                      size="md"
                       pill
                       onClick={() => setConfirmClear(false)}
                     >
@@ -229,7 +229,7 @@ export function CartDrawer({
                     </Button>
                     <Button
                       variant="danger"
-                      size="sm"
+                      size="md"
                       pill
                       onClick={handleConfirmClear}
                     >

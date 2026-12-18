@@ -57,9 +57,9 @@ export function AnnouncementBar() {
               type="button"
               onClick={handleDismiss}
               aria-label="Dismiss announcement"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-accent-ink/85 transition-colors hover:bg-accent-ink/15 hover:text-accent-ink cursor-pointer"
+              className="inline-flex h-11 w-11 -my-2 -mr-2 shrink-0 items-center justify-center rounded-full text-accent-ink/85 transition-colors hover:bg-accent-ink/15 hover:text-accent-ink cursor-pointer"
             >
-              <X aria-hidden="true" className="h-3.5 w-3.5" />
+              <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
         </motion.div>

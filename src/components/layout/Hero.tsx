@@ -36,7 +36,7 @@ export function Hero({
         }}
       />
 
-      <div className="relative mx-auto grid max-w-[1360px] items-center gap-8 px-4 py-8 sm:px-8 sm:py-10 lg:max-h-[min(70svh,620px)] lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-12">
+      <div className="relative mx-auto grid max-w-[1360px] items-center gap-6 px-4 py-6 sm:px-8 sm:py-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:py-9">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -47,16 +47,16 @@ export function Hero({
             Curated Storefront · Concept Edition
           </p>
 
-          <h1 className="text-display-hero mt-3 max-w-[14ch] text-ink">
+          <h1 className="text-display-hero mt-2.5 max-w-[14ch] text-ink">
             Objects of <span className="italic">quiet</span> utility.
           </h1>
 
-          <p className="mt-4 max-w-[46ch] text-base text-ink-muted sm:text-[1.0625rem]">
+          <p className="mt-3 max-w-[46ch] text-base text-ink-muted sm:text-[1.0625rem]">
             An editorial collection spanning fragrance, beauty, home furnishings,
             and pantry staples — browsed live from DummyJSON.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <a
               href="#catalog"
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 text-sm font-medium text-accent-ink transition-opacity duration-150 hover:opacity-92 active:scale-[0.99]"
@@ -75,29 +75,51 @@ export function Hero({
             </Button>
           </div>
 
-          <dl className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 text-sm text-ink-muted">
-            <div className="flex items-baseline gap-2">
-              <dt className="sr-only">Total products</dt>
+          <dl className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-3.5 text-sm text-ink-muted">
+            <div className="flex flex-row-reverse items-baseline gap-1.5">
+              <dt>products</dt>
               <dd className="font-medium tabular-nums text-ink">
                 {productCount > 0 ? productCount : "—"}
               </dd>
-              <span>products</span>
             </div>
             <span aria-hidden="true" className="text-line-strong">
               ·
             </span>
-            <div className="flex items-baseline gap-2">
-              <dt className="sr-only">Total categories</dt>
+            <div className="flex flex-row-reverse items-baseline gap-1.5">
+              <dt>categories</dt>
               <dd className="font-medium tabular-nums text-ink">
                 {categoryCount > 0 ? categoryCount : "—"}
               </dd>
-              <span>categories</span>
             </div>
           </dl>
         </motion.div>
 
-        {/* Editorial product collage — fixed aspect frames prevent layout shift */}
-        <div className="grid grid-cols-12 items-end gap-3 sm:gap-4">
+        {/* Compact 3-up strip on phones so toolbar/cards stay near the fold; asymmetric collage on sm+ */}
+        <div className="grid grid-cols-3 gap-2.5 sm:hidden">
+          {slots.map((slot, index) => (
+            <div
+              key={slot?.id ?? index}
+              className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-1.5 shadow-[var(--shadow-sm)]"
+            >
+              {loading ? (
+                <Skeleton className="aspect-square w-full rounded-[14px]" />
+              ) : (
+                <SafeImage
+                  src={slot?.thumbnail}
+                  alt={slot?.title ?? "Featured catalog item"}
+                  sizes="30vw"
+                  priority
+                  aspectClassName="aspect-square"
+                  paddingClassName="p-2"
+                  stageClassName="rounded-[14px]"
+                />
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Editorial product collage (sm+) — fixed aspect frames prevent layout shift */}
+        <div className="hidden sm:grid sm:grid-cols-12 sm:items-end sm:gap-4 lg:max-w-[480px] lg:justify-self-end">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}

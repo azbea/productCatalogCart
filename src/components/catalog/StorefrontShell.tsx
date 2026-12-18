@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import { QuickView } from "@/components/catalog/QuickView";
@@ -169,11 +169,14 @@ export function StorefrontShell() {
     });
   };
 
-  const handleOpenQuickView = (product: Product, trigger: HTMLElement) => {
-    quickViewTriggerRef.current = trigger;
-    setQuickViewProduct(product);
-    setQuickViewOpen(true);
-  };
+  const handleOpenQuickView = useCallback(
+    (product: Product, trigger: HTMLElement) => {
+      quickViewTriggerRef.current = trigger;
+      setQuickViewProduct(product);
+      setQuickViewOpen(true);
+    },
+    [],
+  );
 
   const handleShowMore = () => {
     setPagination({
@@ -189,6 +192,13 @@ export function StorefrontShell() {
 
   return (
     <div id="top" className="flex min-h-dvh flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-accent-ink focus:shadow-[var(--shadow-md)]"
+      >
+        Skip to main content
+      </a>
+
       <AnnouncementBar />
 
       <Header
@@ -199,7 +209,7 @@ export function StorefrontShell() {
         cartTriggerRef={cartTriggerRef}
       />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <Hero
           collageProducts={collageProducts}
           productCount={products.length}

@@ -107,7 +107,7 @@ export function SearchField({
               resolvedRef.current?.focus();
             }}
             aria-label="Clear search"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink cursor-pointer"
           >
             <X aria-hidden="true" className="h-3.5 w-3.5" />
           </button>

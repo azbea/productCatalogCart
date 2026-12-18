@@ -33,7 +33,7 @@ export function QuantityStepper({
         title={
           quantity === 1 ? "Remove item from bag" : "Decrease quantity"
         }
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 cursor-pointer"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 cursor-pointer"
       >
         <Minus aria-hidden="true" className="h-3.5 w-3.5" />
       </button>
@@ -67,7 +67,7 @@ export function QuantityStepper({
             ? `Maximum available stock (${maxStock}) reached`
             : "Increase quantity"
         }
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
       >
         <Plus aria-hidden="true" className="h-3.5 w-3.5" />
       </button>

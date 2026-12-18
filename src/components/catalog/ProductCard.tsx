@@ -2,7 +2,7 @@
 
 import { Check, ShoppingBag, Star } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useState, type MouseEvent } from "react";
+import { memo, useEffect, useState, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { SafeImage } from "@/components/ui/SafeImage";
@@ -17,7 +17,7 @@ export interface ProductCardProps {
   priority?: boolean;
 }
 
-export function ProductCard({
+export const ProductCard = memo(function ProductCard({
   product,
   quantityInCart = 0,
   onAddToCart,
@@ -169,4 +169,4 @@ export function ProductCard({
       </div>
     </motion.article>
   );
-}
+});
