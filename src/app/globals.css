@@ -1,1 +1,185 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Semantic surfaces & ink (Light — warm ivory editorial) */
+  --bg: #f6f3ec;
+  --surface: #fcfbf8;
+  --surface-2: #efebe2;
+  --ink: #171815;
+  --ink-muted: #5e5f58;
+  --line: #e2ddd0;
+  --line-strong: #838176;
+  --accent: #1e4d3b;
+  --accent-ink: #ffffff;
+  --accent-soft: #dce8e0;
+  --danger: #9b2c2c;
+  --danger-soft: #f6e4e4;
+
+  /* Shape & depth */
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-panel: 28px;
+
+  --shadow-sm: 0 1px 2px rgb(23 24 21 / 0.05), 0 4px 12px rgb(23 24 21 / 0.04);
+  --shadow-md: 0 4px 12px rgb(23 24 21 / 0.06), 0 16px 36px rgb(23 24 21 / 0.08);
+  --shadow-drawer: -12px 0 40px rgb(23 24 21 / 0.14);
+
+  /* Skeleton shimmer */
+  --shimmer-base: #ebe6da;
+  --shimmer-highlight: #f7f4ec;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Semantic surfaces & ink (Dark — warm near-black with sage accent) */
+  --bg: #0f100e;
+  --surface: #171915;
+  --surface-2: #1f221d;
+  --ink: #eeebe3;
+  --ink-muted: #a3a69b;
+  --line: #2a2d27;
+  --line-strong: #686c62;
+  --accent: #8fc4a6;
+  --accent-ink: #0b1a12;
+  --accent-soft: #1c2b23;
+  --danger: #f0a0a0;
+  --danger-soft: #311d1d;
+
+  --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 6px 18px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 42px rgb(0 0 0 / 0.5);
+  --shadow-drawer: -16px 0 48px rgb(0 0 0 / 0.65);
+
+  --shimmer-base: #1f221d;
+  --shimmer-highlight: #2a2e27;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-display: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-panel: var(--radius-panel);
+}
+
+html {
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Fluid editorial display scale */
+.text-display-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6vw, 5.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+
+.text-display-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 3.2vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+/* Micro-label metadata */
+.text-micro {
+  font-size: 0.75rem;
+  line-height: 1.25;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Skeleton shimmer */
+@keyframes snr-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.snr-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--shimmer-base) 25%,
+    var(--shimmer-highlight) 50%,
+    var(--shimmer-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: snr-shimmer 1.6s ease-in-out infinite;
+}
+
+/* View Transitions circular theme reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .snr-skeleton {
+    animation: none;
+    background: var(--shimmer-base);
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
