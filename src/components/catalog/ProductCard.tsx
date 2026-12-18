@@ -1,8 +1,8 @@
 "use client";
 
-import { Check, ShoppingBag, Star } from "lucide-react";
+import { ArrowRight, Check, ShoppingBag, Star } from "lucide-react";
 import { motion } from "motion/react";
-import { memo, useEffect, useState, type MouseEvent } from "react";
+import { memo, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { SafeImage } from "@/components/ui/SafeImage";
@@ -12,7 +12,7 @@ import type { Product } from "@/types/product";
 export interface ProductCardProps {
   product: Product;
   quantityInCart?: number;
-  onAddToCart: (product: Product) => void;
+  onOpenCart: () => void;
   onOpenQuickView: (product: Product, trigger: HTMLElement) => void;
   priority?: boolean;
 }
@@ -20,28 +20,23 @@ export interface ProductCardProps {
 export const ProductCard = memo(function ProductCard({
   product,
   quantityInCart = 0,
-  onAddToCart,
+  onOpenCart,
   onOpenQuickView,
   priority = false,
 }: ProductCardProps) {
-  const [justAdded, setJustAdded] = useState(false);
-
-  useEffect(() => {
-    if (!justAdded) return;
-    const timer = window.setTimeout(() => setJustAdded(false), 1400);
-    return () => window.clearTimeout(timer);
-  }, [justAdded]);
-
   const outOfStock = product.stock <= 0;
-  const atStockCap = !outOfStock && quantityInCart >= product.stock;
+  const inCart = quantityInCart > 0;
 
-  const handleAdd = () => {
-    if (outOfStock || atStockCap) return;
-    onAddToCart(product);
-    setJustAdded(true);
+  const handleQuickView = (event: MouseEvent<HTMLElement>) => {
+    onOpenQuickView(product, event.currentTarget);
   };
 
-  const handleQuickView = (event: MouseEvent<HTMLButtonElement>) => {
+  const handlePrimaryAction = (event: MouseEvent<HTMLButtonElement>) => {
+    if (inCart) {
+      onOpenCart();
+      return;
+    }
+    if (outOfStock) return;
     onOpenQuickView(product, event.currentTarget);
   };
 
@@ -137,28 +132,27 @@ export const ProductCard = memo(function ProductCard({
         </div>
 
         <Button
-          variant={justAdded ? "secondary" : "primary"}
+          variant={inCart ? "secondary" : "primary"}
           size="md"
           fullWidth
-          disabled={outOfStock || (atStockCap && !justAdded)}
-          onClick={handleAdd}
+          disabled={!inCart && outOfStock}
+          onClick={handlePrimaryAction}
           aria-label={
-            justAdded
-              ? `${product.title} added to bag`
-              : atStockCap
-                ? `Maximum stock (${product.stock}) for ${product.title} already in bag`
-                : `Add ${product.title} to bag`
+            inCart
+              ? `Added ${product.title} (${quantityInCart} in cart). Go to cart`
+              : outOfStock
+                ? `${product.title} is out of stock`
+                : `Choose quantity and add ${product.title} to cart`
           }
         >
-          {justAdded ? (
+          {inCart ? (
             <>
               <Check aria-hidden="true" className="h-4 w-4 text-accent" />
-              <span>Added</span>
+              <span>Added · Go to cart</span>
+              <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
             </>
           ) : outOfStock ? (
             <span>Out of stock</span>
-          ) : atStockCap ? (
-            <span>Max in bag ({product.stock})</span>
           ) : (
             <>
               <ShoppingBag aria-hidden="true" className="h-4 w-4" />

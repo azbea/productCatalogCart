@@ -57,16 +57,19 @@ export function Dialog({
         dialog.showModal();
       }
       document.body.style.overflow = "hidden";
-    } else {
+    } else if (!document.querySelector("dialog[open]")) {
       document.body.style.overflow = "";
     }
 
     return () => {
-      document.body.style.overflow = "";
+      if (!document.querySelector("dialog[open]")) {
+        document.body.style.overflow = "";
+      }
     };
   }, [open]);
 
   const restoreFocus = () => {
+    if (document.querySelector("dialog[open]")) return;
     const target = triggerRef?.current ?? previousFocusRef.current;
     if (target && target.isConnected) {
       target.focus();
@@ -77,6 +80,9 @@ export function Dialog({
     const dialog = dialogRef.current;
     if (dialog?.open) {
       dialog.close();
+    }
+    if (!document.querySelector("dialog[open]")) {
+      document.body.style.overflow = "";
     }
     restoreFocus();
   };

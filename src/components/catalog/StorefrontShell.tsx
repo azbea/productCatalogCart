@@ -169,6 +169,10 @@ export function StorefrontShell() {
     });
   };
 
+  const handleOpenCart = useCallback(() => {
+    setCartOpen(true);
+  }, []);
+
   const handleOpenQuickView = useCallback(
     (product: Product, trigger: HTMLElement) => {
       quickViewTriggerRef.current = trigger;
@@ -264,7 +268,7 @@ export function StorefrontShell() {
               <ProductGrid
                 products={visibleProducts}
                 getItemQuantity={getItemQuantity}
-                onAddToCart={addItem}
+                onOpenCart={handleOpenCart}
                 onOpenQuickView={handleOpenQuickView}
               />
 
@@ -307,6 +311,7 @@ export function StorefrontShell() {
         product={quickViewProduct}
         open={quickViewOpen}
         onClose={() => setQuickViewOpen(false)}
+        onOpenCart={handleOpenCart}
         triggerRef={quickViewTriggerRef}
         quantityInCart={quickViewProduct ? getItemQuantity(quickViewProduct.id) : 0}
         onAddToCart={addItem}

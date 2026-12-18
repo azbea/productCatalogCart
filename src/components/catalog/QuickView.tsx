@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowRight,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -24,6 +25,7 @@ export interface QuickViewProps {
   product: Product | null;
   open: boolean;
   onClose: () => void;
+  onOpenCart: () => void;
   triggerRef: RefObject<HTMLElement | null>;
   quantityInCart: number;
   onAddToCart: (product: Product, amount: number) => void;
@@ -32,6 +34,7 @@ export interface QuickViewProps {
 interface QuickViewBodyProps {
   product: Product;
   onClose: () => void;
+  onOpenCart: () => void;
   quantityInCart: number;
   onAddToCart: (product: Product, amount: number) => void;
 }
@@ -39,6 +42,7 @@ interface QuickViewBodyProps {
 function QuickViewBody({
   product,
   onClose,
+  onOpenCart,
   quantityInCart,
   onAddToCart,
 }: QuickViewBodyProps) {
@@ -258,12 +262,25 @@ function QuickViewBody({
 
           <div className="mt-8 border-t border-line pt-5">
             {quantityInCart > 0 && (
-              <p className="mb-3 text-xs font-medium text-ink-muted">
-                {quantityInCart} already in bag
-                {remainingStock > 0
-                  ? ` · ${remainingStock} more available`
-                  : " · maximum stock reached"}
-              </p>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-medium text-ink-muted">
+                  {quantityInCart} in cart
+                  {remainingStock > 0
+                    ? ` · ${remainingStock} more available`
+                    : " · maximum stock reached"}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenCart();
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent transition-opacity hover:opacity-80 cursor-pointer"
+                >
+                  <span>Go to cart</span>
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </button>
+              </div>
             )}
 
             <div className="flex items-center gap-3">
@@ -300,36 +317,49 @@ function QuickViewBody({
                 </button>
               </div>
 
-              <Button
-                variant={justAdded ? "secondary" : "primary"}
-                size="lg"
-                pill
-                fullWidth
-                disabled={
-                  isOutOfStock || (remainingStock === 0 && !justAdded)
-                }
-                onClick={handleAdd}
-              >
-                {justAdded ? (
-                  <>
-                    <Check aria-hidden="true" className="h-4 w-4 text-accent" />
-                    <span>Added to bag</span>
-                  </>
-                ) : isOutOfStock ? (
-                  <span>Out of stock</span>
-                ) : remainingStock === 0 ? (
-                  <span>Max in bag ({product.stock})</span>
-                ) : (
-                  <>
-                    <ShoppingBag aria-hidden="true" className="h-4 w-4" />
-                    <span>
-                      {clampedAmount > 1
-                        ? `Add ${clampedAmount} to bag`
-                        : "Add to cart"}
-                    </span>
-                  </>
-                )}
-              </Button>
+              {remainingStock === 0 && quantityInCart > 0 ? (
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  pill
+                  fullWidth
+                  onClick={() => {
+                    onClose();
+                    onOpenCart();
+                  }}
+                >
+                  <Check aria-hidden="true" className="h-4 w-4 text-accent" />
+                  <span>Added · Go to cart</span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 text-ink-muted" />
+                </Button>
+              ) : (
+                <Button
+                  variant={justAdded ? "secondary" : "primary"}
+                  size="lg"
+                  pill
+                  fullWidth
+                  disabled={isOutOfStock}
+                  onClick={handleAdd}
+                >
+                  {justAdded ? (
+                    <>
+                      <Check aria-hidden="true" className="h-4 w-4 text-accent" />
+                      <span>Added to cart</span>
+                    </>
+                  ) : isOutOfStock ? (
+                    <span>Out of stock</span>
+                  ) : (
+                    <>
+                      <ShoppingBag aria-hidden="true" className="h-4 w-4" />
+                      <span>
+                        {clampedAmount > 1
+                          ? `Add ${clampedAmount} to cart`
+                          : "Add to cart"}
+                      </span>
+                    </>
+                  )}
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -342,6 +372,7 @@ export function QuickView({
   product,
   open,
   onClose,
+  onOpenCart,
   triggerRef,
   quantityInCart,
   onAddToCart,
@@ -364,6 +395,7 @@ export function QuickView({
           key={product.id}
           product={product}
           onClose={onClose}
+          onOpenCart={onOpenCart}
           quantityInCart={quantityInCart}
           onAddToCart={onAddToCart}
         />
