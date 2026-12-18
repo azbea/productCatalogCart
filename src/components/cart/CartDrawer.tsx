@@ -1,28 +1,22 @@
 "use client";
 
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import type { RefObject } from "react";
+import { ShoppingBag } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import { useState, type RefObject } from "react";
+import { CartLine } from "@/components/cart/CartLine";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { IconButton } from "@/components/ui/IconButton";
-import { SafeImage } from "@/components/ui/SafeImage";
+import type { CartLineModel } from "@/lib/cart/selectors";
 import { formatCents } from "@/lib/format/money";
-import type { Product } from "@/types/product";
-
-export interface CartDrawerLine {
-  product: Product;
-  quantity: number;
-}
 
 export interface CartDrawerProps {
   open: boolean;
   onClose: () => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
-  lines: CartDrawerLine[];
+  lines: CartLineModel[];
   unitCount: number;
   subtotalCents: number;
-  onIncrement: (productId: number) => void;
+  onIncrement: (productId: number, maxStock: number) => void;
   onDecrement: (productId: number) => void;
   onRemove: (productId: number) => void;
   onClear: () => void;
@@ -40,10 +34,22 @@ export function CartDrawer({
   onRemove,
   onClear,
 }: CartDrawerProps) {
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  const handleClose = () => {
+    setConfirmClear(false);
+    onClose();
+  };
+
+  const handleConfirmClear = () => {
+    setConfirmClear(false);
+    onClear();
+  };
+
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       triggerRef={triggerRef}
       variant="drawer"
       title="Shopping bag"
@@ -55,6 +61,12 @@ export function CartDrawer({
       closeLabel="Close shopping bag"
     >
       <div className="flex min-h-full flex-col">
+        <p aria-live="polite" className="sr-only">
+          {unitCount === 0
+            ? "Shopping bag is empty."
+            : `Shopping bag has ${unitCount} ${unitCount === 1 ? "item" : "items"}, subtotal ${formatCents(subtotalCents)}.`}
+        </p>
+
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full border border-line bg-surface-2 text-ink-muted">
@@ -66,7 +78,12 @@ export function CartDrawer({
                 Add pieces from the collection to review quantities and totals here.
               </p>
             </div>
-            <Button variant="primary" pill onClick={onClose} className="mt-2">
+            <Button
+              variant="primary"
+              pill
+              onClick={handleClose}
+              className="mt-2"
+            >
               Continue shopping
             </Button>
           </div>
@@ -74,100 +91,24 @@ export function CartDrawer({
           <>
             <ul className="flex-1 divide-y divide-line px-6">
               <AnimatePresence initial={false}>
-                {lines.map(({ product, quantity }) => {
-                  const atCap = quantity >= product.stock;
-                  return (
-                    <motion.li
-                      key={product.id}
-                      layout
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, x: 24 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex gap-4 py-4"
-                    >
-                      <div className="w-20 shrink-0 overflow-hidden rounded-[var(--radius-control)] border border-line bg-surface-2">
-                        <SafeImage
-                          src={product.thumbnail}
-                          alt={product.title}
-                          sizes="80px"
-                          aspectClassName="aspect-square"
-                          paddingClassName="p-2"
-                        />
-                      </div>
-
-                      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="line-clamp-2 text-sm font-medium leading-snug text-ink">
-                              {product.title}
-                            </p>
-                            <p className="mt-0.5 text-xs tabular-nums text-ink-muted">
-                              {formatCents(product.priceCents)} each
-                            </p>
-                          </div>
-
-                          <IconButton
-                            label={`Remove ${product.title} from bag`}
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => onRemove(product.id)}
-                            className="-mr-1.5 text-ink-muted hover:text-danger"
-                          >
-                            <Trash2 aria-hidden="true" className="h-4 w-4" />
-                          </IconButton>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="inline-flex items-center rounded-full border border-line-strong bg-bg p-0.5">
-                            <button
-                              type="button"
-                              onClick={() => onDecrement(product.id)}
-                              aria-label={
-                                quantity === 1
-                                  ? `Remove ${product.title}`
-                                  : `Decrease quantity of ${product.title}`
-                              }
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 cursor-pointer"
-                            >
-                              <Minus aria-hidden="true" className="h-3.5 w-3.5" />
-                            </button>
-
-                            <span
-                              aria-live="polite"
-                              className="min-w-8 text-center text-sm font-medium tabular-nums text-ink"
-                            >
-                              {quantity}
-                            </span>
-
-                            <button
-                              type="button"
-                              disabled={atCap}
-                              onClick={() => onIncrement(product.id)}
-                              aria-label={
-                                atCap
-                                  ? `Maximum stock reached for ${product.title}`
-                                  : `Increase quantity of ${product.title}`
-                              }
-                              title={
-                                atCap
-                                  ? `Maximum available stock (${product.stock}) reached`
-                                  : undefined
-                              }
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                            >
-                              <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-
-                          <p className="text-sm font-semibold tabular-nums text-ink">
-                            {formatCents(product.priceCents * quantity)}
-                          </p>
-                        </div>
-                      </div>
-                    </motion.li>
-                  );
-                })}
+                {lines.map((line) => (
+                  <CartLine
+                    key={line.product.id}
+                    line={line}
+                    onIncrement={(id, maxStock) => {
+                      setConfirmClear(false);
+                      onIncrement(id, maxStock);
+                    }}
+                    onDecrement={(id) => {
+                      setConfirmClear(false);
+                      onDecrement(id);
+                    }}
+                    onRemove={(id) => {
+                      setConfirmClear(false);
+                      onRemove(id);
+                    }}
+                  />
+                ))}
               </AnimatePresence>
             </ul>
 
@@ -181,24 +122,50 @@ export function CartDrawer({
                 </span>
               </div>
 
-              <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-                <Button
-                  variant="primary"
-                  pill
-                  fullWidth
-                  onClick={onClose}
-                >
-                  Continue shopping
-                </Button>
-                <Button
-                  variant="ghost"
-                  pill
-                  onClick={onClear}
-                  className="shrink-0 text-ink-muted hover:text-danger"
-                >
-                  Clear bag
-                </Button>
-              </div>
+              {confirmClear ? (
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-control)] border border-line bg-surface p-3">
+                  <span className="text-sm font-medium text-ink">
+                    Clear all items?
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      pill
+                      onClick={() => setConfirmClear(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      pill
+                      onClick={handleConfirmClear}
+                    >
+                      Yes, clear
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+                  <Button
+                    variant="primary"
+                    pill
+                    fullWidth
+                    onClick={handleClose}
+                  >
+                    Continue shopping
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    pill
+                    onClick={() => setConfirmClear(true)}
+                    className="shrink-0 text-ink-muted hover:text-danger"
+                  >
+                    Clear bag
+                  </Button>
+                </div>
+              )}
 
               <p className="mt-3 text-center text-xs text-ink-muted">
                 Checkout isn&apos;t part of this demo.

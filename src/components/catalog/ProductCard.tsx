@@ -11,12 +11,14 @@ import type { Product } from "@/types/product";
 
 export interface ProductCardProps {
   product: Product;
+  quantityInCart?: number;
   onAddToCart: (product: Product) => void;
   priority?: boolean;
 }
 
 export function ProductCard({
   product,
+  quantityInCart = 0,
   onAddToCart,
   priority = false,
 }: ProductCardProps) {
@@ -28,8 +30,11 @@ export function ProductCard({
     return () => window.clearTimeout(timer);
   }, [justAdded]);
 
+  const outOfStock = product.stock <= 0;
+  const atStockCap = !outOfStock && quantityInCart >= product.stock;
+
   const handleAdd = () => {
-    if (product.stock <= 0) return;
+    if (outOfStock || atStockCap) return;
     onAddToCart(product);
     setJustAdded(true);
   };
@@ -111,12 +116,14 @@ export function ProductCard({
           variant={justAdded ? "secondary" : "primary"}
           size="md"
           fullWidth
-          disabled={product.stock <= 0}
+          disabled={outOfStock || (atStockCap && !justAdded)}
           onClick={handleAdd}
           aria-label={
             justAdded
               ? `${product.title} added to bag`
-              : `Add ${product.title} to bag`
+              : atStockCap
+                ? `Maximum stock (${product.stock}) for ${product.title} already in bag`
+                : `Add ${product.title} to bag`
           }
         >
           {justAdded ? (
@@ -124,10 +131,14 @@ export function ProductCard({
               <Check aria-hidden="true" className="h-4 w-4 text-accent" />
               <span>Added</span>
             </>
+          ) : outOfStock ? (
+            <span>Out of stock</span>
+          ) : atStockCap ? (
+            <span>Max in bag ({product.stock})</span>
           ) : (
             <>
               <ShoppingBag aria-hidden="true" className="h-4 w-4" />
-              <span>{product.stock > 0 ? "Add to cart" : "Out of stock"}</span>
+              <span>Add to cart</span>
             </>
           )}
         </Button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { CartDrawer, type CartDrawerLine } from "@/components/cart/CartDrawer";
+import { CartDrawer } from "@/components/cart/CartDrawer";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import {
   CatalogEmptyApiState,
@@ -15,8 +15,13 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Hero } from "@/components/layout/Hero";
 import { Button } from "@/components/ui/Button";
+import { useCart } from "@/hooks/useCart";
 import { useCatalogParams } from "@/hooks/useCatalogParams";
 import { useProducts } from "@/hooks/useProducts";
+import {
+  selectCartLines,
+  selectCartSubtotalCents,
+} from "@/lib/cart/selectors";
 import {
   deriveCategoryChips,
   resolveCategorySlug,
@@ -25,11 +30,6 @@ import {
 import type { Product } from "@/types/product";
 
 const PAGE_SIZE = 24;
-
-interface DemoCartItem {
-  productId: number;
-  quantity: number;
-}
 
 function selectCollageProducts(products: Product[]): Product[] {
   if (products.length <= 3) return products;
@@ -59,6 +59,17 @@ function selectCollageProducts(products: Product[]): Product[] {
 export function StorefrontShell() {
   const { status, products, error, retry } = useProducts();
   const {
+    items: cartItems,
+    unitCount,
+    addItem,
+    incrementItem,
+    decrementItem,
+    removeItem,
+    clearCart,
+    getItemQuantity,
+  } = useCart();
+
+  const {
     inputQuery,
     debouncedQuery,
     category,
@@ -71,7 +82,6 @@ export function StorefrontShell() {
   } = useCatalogParams();
 
   const [cartOpen, setCartOpen] = useState(false);
-  const [demoCart, setDemoCart] = useState<DemoCartItem[]>([]);
   const [pagination, setPagination] = useState<{ key: string; limit: number }>({
     key: "",
     limit: PAGE_SIZE,
@@ -127,28 +137,13 @@ export function StorefrontShell() {
     [products],
   );
 
-  const cartLines = useMemo<CartDrawerLine[]>(() => {
-    const lines: CartDrawerLine[] = [];
-    for (const item of demoCart) {
-      const product = productById.get(item.productId);
-      if (product) {
-        lines.push({ product, quantity: item.quantity });
-      }
-    }
-    return lines;
-  }, [demoCart, productById]);
-
-  const unitCount = useMemo(
-    () => cartLines.reduce((sum, line) => sum + line.quantity, 0),
-    [cartLines],
+  const cartLines = useMemo(
+    () => selectCartLines(cartItems, productById),
+    [cartItems, productById],
   );
 
   const subtotalCents = useMemo(
-    () =>
-      cartLines.reduce(
-        (sum, line) => sum + line.product.priceCents * line.quantity,
-        0,
-      ),
+    () => selectCartSubtotalCents(cartLines),
     [cartLines],
   );
 
@@ -164,50 +159,6 @@ export function StorefrontShell() {
       key: filterKey,
       limit: visibleLimit + PAGE_SIZE,
     });
-  };
-
-  const handleAddDemoItem = (product: Product) => {
-    setDemoCart((prev) => {
-      const existing = prev.find((item) => item.productId === product.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.productId === product.id
-            ? { ...item, quantity: Math.min(item.quantity + 1, product.stock) }
-            : item,
-        );
-      }
-      return [...prev, { productId: product.id, quantity: 1 }];
-    });
-  };
-
-  const handleIncrementDemo = (productId: number) => {
-    const product = productById.get(productId);
-    if (!product) return;
-    setDemoCart((prev) =>
-      prev.map((item) =>
-        item.productId === productId
-          ? { ...item, quantity: Math.min(item.quantity + 1, product.stock) }
-          : item,
-      ),
-    );
-  };
-
-  const handleDecrementDemo = (productId: number) => {
-    setDemoCart((prev) =>
-      prev.flatMap((item) => {
-        if (item.productId !== productId) return [item];
-        if (item.quantity <= 1) return [];
-        return [{ ...item, quantity: item.quantity - 1 }];
-      }),
-    );
-  };
-
-  const handleRemoveDemo = (productId: number) => {
-    setDemoCart((prev) => prev.filter((item) => item.productId !== productId));
-  };
-
-  const handleClearDemo = () => {
-    setDemoCart([]);
   };
 
   const remainingCount = Math.max(
@@ -280,7 +231,8 @@ export function StorefrontShell() {
             <>
               <ProductGrid
                 products={visibleProducts}
-                onAddToCart={handleAddDemoItem}
+                getItemQuantity={getItemQuantity}
+                onAddToCart={addItem}
               />
 
               <div className="mt-10 flex flex-col items-center gap-3 border-t border-line pt-8">
@@ -309,10 +261,10 @@ export function StorefrontShell() {
         lines={cartLines}
         unitCount={unitCount}
         subtotalCents={subtotalCents}
-        onIncrement={handleIncrementDemo}
-        onDecrement={handleDecrementDemo}
-        onRemove={handleRemoveDemo}
-        onClear={handleClearDemo}
+        onIncrement={incrementItem}
+        onDecrement={decrementItem}
+        onRemove={removeItem}
+        onClear={clearCart}
       />
     </div>
   );

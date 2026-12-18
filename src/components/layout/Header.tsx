@@ -1,8 +1,8 @@
 "use client";
 
-import { Search, ShoppingBag } from "lucide-react";
-import { motion } from "motion/react";
+import { Search } from "lucide-react";
 import { useEffect, useState, type RefObject } from "react";
+import { CartButton } from "@/components/cart/CartButton";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/utils/cn";
@@ -76,30 +76,11 @@ export function Header({
 
           <ThemeToggle />
 
-          <button
+          <CartButton
             ref={cartTriggerRef}
-            type="button"
+            unitCount={cartCount}
             onClick={onOpenCart}
-            aria-label={`Open shopping bag (${cartCount} ${cartCount === 1 ? "item" : "items"})`}
-            className="relative inline-flex h-11 items-center gap-2.5 rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-2 active:scale-[0.98] cursor-pointer"
-          >
-            <ShoppingBag aria-hidden="true" className="h-[18px] w-[18px]" />
-            <span className="hidden sm:inline">Bag</span>
-            <motion.span
-              key={cartCount}
-              initial={{ scale: 0.75 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 500, damping: 24 }}
-              className={cn(
-                "inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums",
-                cartCount > 0
-                  ? "bg-accent text-accent-ink"
-                  : "bg-surface-2 text-ink-muted",
-              )}
-            >
-              {cartCount}
-            </motion.span>
-          </button>
+          />
         </div>
       </div>
     </header>
