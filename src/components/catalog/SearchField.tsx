@@ -3,6 +3,7 @@
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
 import { cn } from "@/lib/utils/cn";
+import { getPreferredScrollBehavior } from "@/lib/utils/scroll";
 
 export interface SearchFieldProps {
   value: string;
@@ -53,7 +54,10 @@ export function SearchField({
 
       event.preventDefault();
       input.focus();
-      input.scrollIntoView({ behavior: "smooth", block: "center" });
+      input.scrollIntoView({
+        behavior: getPreferredScrollBehavior(),
+        block: "center",
+      });
     };
 
     window.addEventListener("keydown", handleGlobalKeyDown);

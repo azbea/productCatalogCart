@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
+import { QuickView } from "@/components/catalog/QuickView";
 import {
   CatalogEmptyApiState,
   CatalogErrorState,
@@ -27,6 +28,7 @@ import {
   resolveCategorySlug,
   selectVisible,
 } from "@/lib/catalog/selectors";
+import { getPreferredScrollBehavior } from "@/lib/utils/scroll";
 import type { Product } from "@/types/product";
 
 const PAGE_SIZE = 24;
@@ -89,12 +91,15 @@ export function StorefrontShell() {
   } = useCatalogParams();
 
   const [cartOpen, setCartOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [pagination, setPagination] = useState<{ key: string; limit: number }>({
     key: "",
     limit: PAGE_SIZE,
   });
 
   const cartTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const quickViewTriggerRef = useRef<HTMLElement | null>(null);
   const catalogRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -155,10 +160,19 @@ export function StorefrontShell() {
   );
 
   const handleFocusSearch = () => {
-    catalogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    catalogRef.current?.scrollIntoView({
+      behavior: getPreferredScrollBehavior(),
+      block: "start",
+    });
     window.requestAnimationFrame(() => {
       searchInputRef.current?.focus({ preventScroll: true });
     });
+  };
+
+  const handleOpenQuickView = (product: Product, trigger: HTMLElement) => {
+    quickViewTriggerRef.current = trigger;
+    setQuickViewProduct(product);
+    setQuickViewOpen(true);
   };
 
   const handleShowMore = () => {
@@ -241,6 +255,7 @@ export function StorefrontShell() {
                 products={visibleProducts}
                 getItemQuantity={getItemQuantity}
                 onAddToCart={addItem}
+                onOpenQuickView={handleOpenQuickView}
               />
 
               <div className="mt-10 flex flex-col items-center gap-3 border-t border-line pt-8">
@@ -276,6 +291,15 @@ export function StorefrontShell() {
         onDecrement={decrementItem}
         onRemove={removeItem}
         onClear={clearCart}
+      />
+
+      <QuickView
+        product={quickViewProduct}
+        open={quickViewOpen}
+        onClose={() => setQuickViewOpen(false)}
+        triggerRef={quickViewTriggerRef}
+        quantityInCart={quickViewProduct ? getItemQuantity(quickViewProduct.id) : 0}
+        onAddToCart={addItem}
       />
     </div>
   );

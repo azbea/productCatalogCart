@@ -2,7 +2,7 @@
 
 import { Check, ShoppingBag, Star } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { SafeImage } from "@/components/ui/SafeImage";
@@ -13,6 +13,7 @@ export interface ProductCardProps {
   product: Product;
   quantityInCart?: number;
   onAddToCart: (product: Product) => void;
+  onOpenQuickView: (product: Product, trigger: HTMLElement) => void;
   priority?: boolean;
 }
 
@@ -20,6 +21,7 @@ export function ProductCard({
   product,
   quantityInCart = 0,
   onAddToCart,
+  onOpenQuickView,
   priority = false,
 }: ProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
@@ -39,6 +41,10 @@ export function ProductCard({
     setJustAdded(true);
   };
 
+  const handleQuickView = (event: MouseEvent<HTMLButtonElement>) => {
+    onOpenQuickView(product, event.currentTarget);
+  };
+
   const isLowStock = product.stock > 0 && product.stock <= 5;
   const discountBadge =
     !isLowStock &&
@@ -55,7 +61,12 @@ export function ProductCard({
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className="group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-[var(--shadow-sm)] transition-all duration-200 sm:p-4 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]"
     >
-      <div className="relative overflow-hidden rounded-[calc(var(--radius-card)-6px)] bg-surface-2">
+      <button
+        type="button"
+        onClick={handleQuickView}
+        aria-label={`Quick view ${product.title}`}
+        className="relative block w-full overflow-hidden rounded-[calc(var(--radius-card)-6px)] bg-surface-2 text-left cursor-pointer"
+      >
         <SafeImage
           src={product.thumbnail}
           alt={product.title}
@@ -77,7 +88,14 @@ export function ProductCard({
             {discountBadge}
           </Badge>
         )}
-      </div>
+
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2.5 right-2.5 hidden rounded-full border border-line bg-surface/92 px-2.5 py-1 text-[11px] font-medium text-ink opacity-0 shadow-[var(--shadow-sm)] backdrop-blur-xs transition-opacity duration-200 [@media(hover:hover)]:inline-flex [@media(hover:hover)]:group-hover:opacity-100"
+        >
+          Quick view
+        </span>
+      </button>
 
       <div className="mt-3.5 flex items-center justify-between gap-2">
         <span className="text-micro truncate text-ink-muted">
@@ -96,8 +114,14 @@ export function ProductCard({
         </span>
       </div>
 
-      <h2 className="mt-1.5 line-clamp-2 min-h-[2.6rem] text-[0.9375rem] font-medium leading-snug text-ink">
-        {product.title}
+      <h2 className="mt-1.5 min-h-[2.6rem] text-[0.9375rem] font-medium leading-snug text-ink">
+        <button
+          type="button"
+          onClick={handleQuickView}
+          className="line-clamp-2 text-left transition-colors hover:text-accent cursor-pointer"
+        >
+          {product.title}
+        </button>
       </h2>
 
       <div className="mt-auto flex flex-col gap-3 pt-3">
