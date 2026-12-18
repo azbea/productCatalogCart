@@ -1,7 +1,5 @@
+import { StorefrontShell } from "@/components/catalog/StorefrontShell";
+
 export default function Home() {
-  return (
-    <main>
-      <h1>SNR</h1>
-    </main>
-  );
+  return <StorefrontShell />;
 }
