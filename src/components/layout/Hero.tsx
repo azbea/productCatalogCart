@@ -4,12 +4,14 @@ import { ArrowDownRight, Search } from "lucide-react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { Skeleton } from "@/components/ui/Skeleton";
 import type { Product } from "@/types/product";
 
 export interface HeroProps {
   collageProducts: Product[];
   productCount: number;
   categoryCount: number;
+  loading?: boolean;
   onSearchClick: () => void;
 }
 
@@ -17,6 +19,7 @@ export function Hero({
   collageProducts,
   productCount,
   categoryCount,
+  loading = false,
   onSearchClick,
 }: HeroProps) {
   const slots = [0, 1, 2].map((index) => collageProducts[index] ?? null);
@@ -101,15 +104,19 @@ export function Hero({
             transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="col-span-5 overflow-hidden rounded-t-full rounded-b-[var(--radius-card)] border border-line bg-surface p-2 shadow-[var(--shadow-sm)]"
           >
-            <SafeImage
-              src={slots[0]?.thumbnail}
-              alt={slots[0]?.title ?? "Featured catalog item"}
-              sizes="(max-width: 1024px) 40vw, 240px"
-              priority
-              aspectClassName="aspect-[3/4]"
-              paddingClassName="p-3 sm:p-4"
-              stageClassName="rounded-t-full rounded-b-[14px]"
-            />
+            {loading ? (
+              <Skeleton className="aspect-[3/4] w-full rounded-t-full rounded-b-[14px]" />
+            ) : (
+              <SafeImage
+                src={slots[0]?.thumbnail}
+                alt={slots[0]?.title ?? "Featured catalog item"}
+                sizes="(max-width: 1024px) 40vw, 240px"
+                priority
+                aspectClassName="aspect-[3/4]"
+                paddingClassName="p-3 sm:p-4"
+                stageClassName="rounded-t-full rounded-b-[14px]"
+              />
+            )}
           </motion.div>
 
           <motion.div
@@ -120,38 +127,55 @@ export function Hero({
           >
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-2 shadow-[var(--shadow-sm)]">
-                <SafeImage
-                  src={slots[1]?.thumbnail}
-                  alt={slots[1]?.title ?? "Featured fragrance"}
-                  sizes="(max-width: 1024px) 28vw, 180px"
-                  priority
-                  aspectClassName="aspect-square"
-                  paddingClassName="p-3"
-                  stageClassName="rounded-[14px]"
-                />
+                {loading ? (
+                  <Skeleton className="aspect-square w-full rounded-[14px]" />
+                ) : (
+                  <SafeImage
+                    src={slots[1]?.thumbnail}
+                    alt={slots[1]?.title ?? "Featured fragrance"}
+                    sizes="(max-width: 1024px) 28vw, 180px"
+                    priority
+                    aspectClassName="aspect-square"
+                    paddingClassName="p-3"
+                    stageClassName="rounded-[14px]"
+                  />
+                )}
               </div>
 
               <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-2 shadow-[var(--shadow-sm)]">
-                <SafeImage
-                  src={slots[2]?.thumbnail}
-                  alt={slots[2]?.title ?? "Featured furniture"}
-                  sizes="(max-width: 1024px) 28vw, 180px"
-                  priority
-                  aspectClassName="aspect-square"
-                  paddingClassName="p-3"
-                  stageClassName="rounded-[14px]"
-                />
+                {loading ? (
+                  <Skeleton className="aspect-square w-full rounded-[14px]" />
+                ) : (
+                  <SafeImage
+                    src={slots[2]?.thumbnail}
+                    alt={slots[2]?.title ?? "Featured furniture"}
+                    sizes="(max-width: 1024px) 28vw, 180px"
+                    priority
+                    aspectClassName="aspect-square"
+                    paddingClassName="p-3"
+                    stageClassName="rounded-[14px]"
+                  />
+                )}
               </div>
             </div>
 
             <div className="flex flex-col justify-between rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-[var(--shadow-sm)] sm:p-5">
               <span className="text-micro text-ink-muted">Selected</span>
-              <p className="mt-2 font-display text-xl leading-snug text-ink sm:text-2xl">
-                {slots[0]?.title ?? "Curated daily pieces"}
-              </p>
-              <span className="mt-2 text-xs text-ink-muted">
-                {slots[0]?.categoryLabel ?? "Live catalog"}
-              </span>
+              {loading ? (
+                <div className="mt-2 space-y-2">
+                  <Skeleton radius="sm" className="h-6 w-3/4" />
+                  <Skeleton radius="sm" className="h-3.5 w-1/3" />
+                </div>
+              ) : (
+                <>
+                  <p className="mt-2 font-display text-xl leading-snug text-ink sm:text-2xl">
+                    {slots[0]?.title ?? "Curated daily pieces"}
+                  </p>
+                  <span className="mt-2 text-xs text-ink-muted">
+                    {slots[0]?.categoryLabel ?? "Live catalog"}
+                  </span>
+                </>
+              )}
             </div>
           </motion.div>
         </div>

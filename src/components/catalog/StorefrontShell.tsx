@@ -5,12 +5,17 @@ import { CartDrawer, type CartDrawerLine } from "@/components/cart/CartDrawer";
 import type { CategoryChipItem } from "@/components/catalog/CategoryChips";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import type { SortOption } from "@/components/catalog/SortSelect";
+import {
+  CatalogEmptyApiState,
+  CatalogErrorState,
+  ProductGridSkeleton,
+} from "@/components/catalog/States";
 import { Toolbar } from "@/components/catalog/Toolbar";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Hero } from "@/components/layout/Hero";
-import { FIXTURE_PRODUCTS } from "@/dev/fixtures";
+import { useProducts } from "@/hooks/useProducts";
 import type { Product } from "@/types/product";
 
 interface DemoCartItem {
@@ -18,22 +23,42 @@ interface DemoCartItem {
   quantity: number;
 }
 
-const INITIAL_DEMO_CART: DemoCartItem[] = [
-  { productId: 8, quantity: 1 },
-  { productId: 13, quantity: 1 },
-];
+function selectCollageProducts(products: Product[]): Product[] {
+  if (products.length <= 3) return products;
+
+  const picked: Product[] = [];
+  const seenCategories = new Set<string>();
+
+  for (const product of products) {
+    if (!product.thumbnail) continue;
+    if (!seenCategories.has(product.category)) {
+      seenCategories.add(product.category);
+      picked.push(product);
+      if (picked.length === 3) return picked;
+    }
+  }
+
+  for (const product of products) {
+    if (picked.length === 3) break;
+    if (!picked.some((item) => item.id === product.id)) {
+      picked.push(product);
+    }
+  }
+
+  return picked;
+}
 
 export function StorefrontShell() {
+  const { status, products, error, retry } = useProducts();
+
   const [cartOpen, setCartOpen] = useState(false);
-  const [demoCart, setDemoCart] = useState<DemoCartItem[]>(INITIAL_DEMO_CART);
+  const [demoCart, setDemoCart] = useState<DemoCartItem[]>([]);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortOption>("featured");
   const [selectedCategory, setSelectedCategory] = useState("all");
 
   const cartTriggerRef = useRef<HTMLButtonElement | null>(null);
   const catalogRef = useRef<HTMLDivElement | null>(null);
-
-  const products = FIXTURE_PRODUCTS;
 
   const categories = useMemo<CategoryChipItem[]>(() => {
     const map = new Map<string, CategoryChipItem>();
@@ -52,13 +77,10 @@ export function StorefrontShell() {
     return Array.from(map.values());
   }, [products]);
 
-  const collageProducts = useMemo(() => {
-    const preferredIds = [8, 12, 1];
-    const picked = preferredIds
-      .map((id) => products.find((p) => p.id === id))
-      .filter((p): p is Product => Boolean(p));
-    return picked.length >= 3 ? picked : products.slice(0, 3);
-  }, [products]);
+  const collageProducts = useMemo(
+    () => selectCollageProducts(products),
+    [products],
+  );
 
   const productById = useMemo(
     () => new Map(products.map((product) => [product.id, product])),
@@ -154,6 +176,7 @@ export function StorefrontShell() {
           collageProducts={collageProducts}
           productCount={products.length}
           categoryCount={categories.length}
+          loading={status === "loading"}
           onSearchClick={handleScrollToCatalog}
         />
 
@@ -169,7 +192,7 @@ export function StorefrontShell() {
             resultCount={products.length}
             totalMatchingSearch={products.length}
             controlsDisabled
-            statusNote="Preview shell with fixture items — live catalog data and search/filter controls activate in Stages 4–5."
+            statusNote="Live DummyJSON catalog loaded — search, category filters, and sorting activate in Stage 5."
           />
         </div>
 
@@ -177,10 +200,25 @@ export function StorefrontShell() {
           aria-label="Product catalog"
           className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-8 sm:py-10"
         >
-          <ProductGrid
-            products={products}
-            onAddToCart={handleAddDemoItem}
-          />
+          {status === "loading" && <ProductGridSkeleton count={8} />}
+
+          {status === "error" && (
+            <CatalogErrorState
+              message={error.message}
+              onRetry={retry}
+            />
+          )}
+
+          {status === "success" && products.length === 0 && (
+            <CatalogEmptyApiState onRetry={retry} />
+          )}
+
+          {status === "success" && products.length > 0 && (
+            <ProductGrid
+              products={products}
+              onAddToCart={handleAddDemoItem}
+            />
+          )}
         </section>
       </main>
 
