@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils/cn";
 
 export interface HeaderProps {
   cartCount: number;
+  cartHydrated?: boolean;
   onOpenCart: () => void;
   onSearchClick: () => void;
   cartTriggerRef: RefObject<HTMLButtonElement | null>;
@@ -16,6 +17,7 @@ export interface HeaderProps {
 
 export function Header({
   cartCount,
+  cartHydrated = true,
   onOpenCart,
   onSearchClick,
   cartTriggerRef,
@@ -79,6 +81,7 @@ export function Header({
           <CartButton
             ref={cartTriggerRef}
             unitCount={cartCount}
+            hydrated={cartHydrated}
             onClick={onOpenCart}
           />
         </div>

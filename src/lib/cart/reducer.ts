@@ -1,3 +1,6 @@
+import { reconcileCartWithCatalog } from "@/lib/cart/storage";
+import type { Product } from "@/types/product";
+
 export interface CartItem {
   productId: number;
   quantity: number;
@@ -29,11 +32,32 @@ export type CartAction =
     }
   | {
       type: "CLEAR";
+    }
+  | {
+      type: "SET_ITEMS";
+      items: CartItem[];
+    }
+  | {
+      type: "RECONCILE";
+      productById: ReadonlyMap<number, Product>;
     };
 
 export const INITIAL_CART_STATE: CartState = {
   items: [],
 };
+
+function itemsEqual(a: readonly CartItem[], b: readonly CartItem[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (
+      a[i].productId !== b[i].productId ||
+      a[i].quantity !== b[i].quantity
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
 
 function clampStock(maxStock: number): number {
   if (!Number.isFinite(maxStock) || maxStock <= 0) return 0;
@@ -130,6 +154,28 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     case "CLEAR": {
       if (state.items.length === 0) return state;
       return INITIAL_CART_STATE;
+    }
+
+    case "SET_ITEMS": {
+      if (itemsEqual(state.items, action.items)) {
+        return state;
+      }
+      return {
+        items: action.items,
+      };
+    }
+
+    case "RECONCILE": {
+      const reconciled = reconcileCartWithCatalog(
+        state.items,
+        action.productById,
+      );
+      if (itemsEqual(state.items, reconciled)) {
+        return state;
+      }
+      return {
+        items: reconciled,
+      };
     }
   }
 }

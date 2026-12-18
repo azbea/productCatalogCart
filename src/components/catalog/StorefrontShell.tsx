@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import {
@@ -60,14 +60,21 @@ export function StorefrontShell() {
   const { status, products, error, retry } = useProducts();
   const {
     items: cartItems,
+    hydrated: cartHydrated,
     unitCount,
     addItem,
     incrementItem,
     decrementItem,
     removeItem,
     clearCart,
+    reconcileWithProducts,
     getItemQuantity,
   } = useCart();
+
+  useEffect(() => {
+    if (!cartHydrated || status !== "success") return;
+    reconcileWithProducts(products);
+  }, [cartHydrated, status, products, cartItems, reconcileWithProducts]);
 
   const {
     inputQuery,
@@ -172,6 +179,7 @@ export function StorefrontShell() {
 
       <Header
         cartCount={unitCount}
+        cartHydrated={cartHydrated}
         onOpenCart={() => setCartOpen(true)}
         onSearchClick={handleFocusSearch}
         cartTriggerRef={cartTriggerRef}
@@ -261,6 +269,9 @@ export function StorefrontShell() {
         lines={cartLines}
         unitCount={unitCount}
         subtotalCents={subtotalCents}
+        hydrated={cartHydrated}
+        catalogStatus={status}
+        onRetryCatalog={retry}
         onIncrement={incrementItem}
         onDecrement={decrementItem}
         onRemove={removeItem}
