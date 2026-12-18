@@ -2,12 +2,11 @@
 
 import { useMemo, useRef, useState } from "react";
 import { CartDrawer, type CartDrawerLine } from "@/components/cart/CartDrawer";
-import type { CategoryChipItem } from "@/components/catalog/CategoryChips";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
-import type { SortOption } from "@/components/catalog/SortSelect";
 import {
   CatalogEmptyApiState,
   CatalogErrorState,
+  CatalogNoResultsState,
   ProductGridSkeleton,
 } from "@/components/catalog/States";
 import { Toolbar } from "@/components/catalog/Toolbar";
@@ -15,8 +14,17 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Hero } from "@/components/layout/Hero";
+import { Button } from "@/components/ui/Button";
+import { useCatalogParams } from "@/hooks/useCatalogParams";
 import { useProducts } from "@/hooks/useProducts";
+import {
+  deriveCategoryChips,
+  resolveCategorySlug,
+  selectVisible,
+} from "@/lib/catalog/selectors";
 import type { Product } from "@/types/product";
+
+const PAGE_SIZE = 24;
 
 interface DemoCartItem {
   productId: number;
@@ -50,32 +58,64 @@ function selectCollageProducts(products: Product[]): Product[] {
 
 export function StorefrontShell() {
   const { status, products, error, retry } = useProducts();
+  const {
+    inputQuery,
+    debouncedQuery,
+    category,
+    sort,
+    setInputQuery,
+    setCategory,
+    setSort,
+    clearQuery,
+    resetFilters,
+  } = useCatalogParams();
 
   const [cartOpen, setCartOpen] = useState(false);
   const [demoCart, setDemoCart] = useState<DemoCartItem[]>([]);
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortOption>("featured");
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [pagination, setPagination] = useState<{ key: string; limit: number }>({
+    key: "",
+    limit: PAGE_SIZE,
+  });
 
   const cartTriggerRef = useRef<HTMLButtonElement | null>(null);
   const catalogRef = useRef<HTMLDivElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  const categories = useMemo<CategoryChipItem[]>(() => {
-    const map = new Map<string, CategoryChipItem>();
-    for (const product of products) {
-      const existing = map.get(product.category);
-      if (existing) {
-        existing.count += 1;
-      } else {
-        map.set(product.category, {
-          slug: product.category,
-          label: product.categoryLabel,
-          count: 1,
-        });
-      }
-    }
-    return Array.from(map.values());
-  }, [products]);
+  const { chips: categories, totalMatchingSearch } = useMemo(
+    () => deriveCategoryChips(products, debouncedQuery),
+    [products, debouncedQuery],
+  );
+
+  const effectiveCategory = useMemo(
+    () => resolveCategorySlug(category, categories),
+    [category, categories],
+  );
+
+  const filteredProducts = useMemo(
+    () =>
+      selectVisible(products, {
+        query: debouncedQuery,
+        category: effectiveCategory,
+        sort,
+      }),
+    [products, debouncedQuery, effectiveCategory, sort],
+  );
+
+  const filterKey = `${debouncedQuery.trim().toLowerCase()}|${effectiveCategory}|${sort}`;
+  const visibleLimit =
+    pagination.key === filterKey ? pagination.limit : PAGE_SIZE;
+
+  const visibleProducts = useMemo(
+    () => filteredProducts.slice(0, visibleLimit),
+    [filteredProducts, visibleLimit],
+  );
+
+  const selectedCategoryLabel = useMemo(() => {
+    if (effectiveCategory === "all") return null;
+    return (
+      categories.find((item) => item.slug === effectiveCategory)?.label ?? null
+    );
+  }, [categories, effectiveCategory]);
 
   const collageProducts = useMemo(
     () => selectCollageProducts(products),
@@ -112,8 +152,18 @@ export function StorefrontShell() {
     [cartLines],
   );
 
-  const handleScrollToCatalog = () => {
+  const handleFocusSearch = () => {
     catalogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.requestAnimationFrame(() => {
+      searchInputRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const handleShowMore = () => {
+    setPagination({
+      key: filterKey,
+      limit: visibleLimit + PAGE_SIZE,
+    });
   };
 
   const handleAddDemoItem = (product: Product) => {
@@ -160,6 +210,11 @@ export function StorefrontShell() {
     setDemoCart([]);
   };
 
+  const remainingCount = Math.max(
+    0,
+    filteredProducts.length - visibleProducts.length,
+  );
+
   return (
     <div id="top" className="flex min-h-dvh flex-col">
       <AnnouncementBar />
@@ -167,7 +222,7 @@ export function StorefrontShell() {
       <Header
         cartCount={unitCount}
         onOpenCart={() => setCartOpen(true)}
-        onSearchClick={handleScrollToCatalog}
+        onSearchClick={handleFocusSearch}
         cartTriggerRef={cartTriggerRef}
       />
 
@@ -177,22 +232,22 @@ export function StorefrontShell() {
           productCount={products.length}
           categoryCount={categories.length}
           loading={status === "loading"}
-          onSearchClick={handleScrollToCatalog}
+          onSearchClick={handleFocusSearch}
         />
 
         <div ref={catalogRef}>
           <Toolbar
-            query={query}
-            onQueryChange={setQuery}
+            query={inputQuery}
+            onQueryChange={setInputQuery}
             sort={sort}
             onSortChange={setSort}
             categories={categories}
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-            resultCount={products.length}
-            totalMatchingSearch={products.length}
-            controlsDisabled
-            statusNote="Live DummyJSON catalog loaded — search, category filters, and sorting activate in Stage 5."
+            selectedCategory={effectiveCategory}
+            onSelectCategory={setCategory}
+            resultCount={filteredProducts.length}
+            totalMatchingSearch={totalMatchingSearch}
+            searchInputRef={searchInputRef}
+            controlsDisabled={status !== "success" || products.length === 0}
           />
         </div>
 
@@ -203,21 +258,44 @@ export function StorefrontShell() {
           {status === "loading" && <ProductGridSkeleton count={8} />}
 
           {status === "error" && (
-            <CatalogErrorState
-              message={error.message}
-              onRetry={retry}
-            />
+            <CatalogErrorState message={error.message} onRetry={retry} />
           )}
 
           {status === "success" && products.length === 0 && (
             <CatalogEmptyApiState onRetry={retry} />
           )}
 
-          {status === "success" && products.length > 0 && (
-            <ProductGrid
-              products={products}
-              onAddToCart={handleAddDemoItem}
-            />
+          {status === "success" &&
+            products.length > 0 &&
+            filteredProducts.length === 0 && (
+              <CatalogNoResultsState
+                query={debouncedQuery}
+                categoryLabel={selectedCategoryLabel}
+                onClearQuery={clearQuery}
+                onResetAll={resetFilters}
+              />
+            )}
+
+          {status === "success" && visibleProducts.length > 0 && (
+            <>
+              <ProductGrid
+                products={visibleProducts}
+                onAddToCart={handleAddDemoItem}
+              />
+
+              <div className="mt-10 flex flex-col items-center gap-3 border-t border-line pt-8">
+                <p className="text-sm tabular-nums text-ink-muted">
+                  Showing {visibleProducts.length} of {filteredProducts.length}{" "}
+                  {filteredProducts.length === 1 ? "product" : "products"}
+                </p>
+
+                {remainingCount > 0 && (
+                  <Button variant="secondary" pill onClick={handleShowMore}>
+                    Show {Math.min(PAGE_SIZE, remainingCount)} more
+                  </Button>
+                )}
+              </div>
+            </>
           )}
         </section>
       </main>

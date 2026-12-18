@@ -44,10 +44,10 @@ export function ProductCard({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+      layout="position"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className="group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-surface p-3.5 shadow-[var(--shadow-sm)] transition-all duration-200 sm:p-4 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]"
     >
       <div className="relative overflow-hidden rounded-[calc(var(--radius-card)-6px)] bg-surface-2">

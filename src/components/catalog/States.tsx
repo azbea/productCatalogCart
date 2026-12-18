@@ -1,4 +1,10 @@
-import { AlertCircle, PackageOpen, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  PackageOpen,
+  RefreshCw,
+  RotateCcw,
+  SearchX,
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -95,6 +101,56 @@ export function CatalogEmptyApiState({ onRetry }: { onRetry: () => void }) {
         <RefreshCw aria-hidden="true" className="h-4 w-4" />
         <span>Refresh catalog</span>
       </Button>
+    </div>
+  );
+}
+
+export function CatalogNoResultsState({
+  query,
+  categoryLabel,
+  onClearQuery,
+  onResetAll,
+}: {
+  query: string;
+  categoryLabel: string | null;
+  onClearQuery: () => void;
+  onResetAll: () => void;
+}) {
+  const trimmed = query.trim();
+
+  return (
+    <div className="mx-auto flex max-w-lg flex-col items-center rounded-[var(--radius-panel)] border border-line bg-surface px-6 py-12 text-center shadow-[var(--shadow-sm)] sm:px-10">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-2 text-ink-muted">
+        <SearchX aria-hidden="true" className="h-6 w-6" />
+      </div>
+      <h2 className="mt-4 font-display text-3xl text-ink">
+        No matching products
+      </h2>
+      <p className="mt-2 max-w-[38ch] text-sm text-ink-muted">
+        {trimmed && categoryLabel
+          ? `Nothing matched “${trimmed}” in ${categoryLabel}.`
+          : trimmed
+            ? `No product titles matched “${trimmed}”.`
+            : categoryLabel
+              ? `No products were found in ${categoryLabel}.`
+              : "No products matched your current filters."}
+      </p>
+
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        {trimmed && (
+          <Button variant="primary" pill onClick={onClearQuery}>
+            Clear search
+          </Button>
+        )}
+        <Button
+          variant={trimmed ? "secondary" : "primary"}
+          pill
+          onClick={onResetAll}
+        >
+          <RotateCcw aria-hidden="true" className="h-4 w-4" />
+          <span>Reset filters</span>
+        </Button>
+      </div>
     </div>
   );
 }

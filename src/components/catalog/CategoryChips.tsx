@@ -24,35 +24,41 @@ export function CategoryChips({
   disabled = false,
 }: CategoryChipsProps) {
   return (
-    <div
-      id="categories"
-      role="group"
-      aria-label="Filter by category"
-      className="relative -mx-1 flex items-center gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      <Chip
-        selected={selectedCategory === "all"}
-        count={totalCount}
-        disabled={disabled}
-        onClick={() => onSelect("all")}
-        className={disabled ? "cursor-not-allowed opacity-65" : undefined}
+    <div id="categories" className="relative">
+      <div
+        role="group"
+        aria-label="Filter by category"
+        className="flex items-center gap-2 overflow-x-auto px-1 py-1.5 pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        All
-      </Chip>
-
-      {categories.map((category) => (
         <Chip
-          key={category.slug}
-          selected={selectedCategory === category.slug}
-          dimmed={category.count === 0}
-          count={category.count}
+          selected={selectedCategory === "all"}
+          count={totalCount}
           disabled={disabled}
-          onClick={() => onSelect(category.slug)}
+          onClick={() => onSelect("all")}
           className={disabled ? "cursor-not-allowed opacity-65" : undefined}
         >
-          {category.label}
+          All
         </Chip>
-      ))}
+
+        {categories.map((category) => (
+          <Chip
+            key={category.slug}
+            selected={selectedCategory === category.slug}
+            dimmed={category.count === 0}
+            count={category.count}
+            disabled={disabled}
+            onClick={() => onSelect(category.slug)}
+            className={disabled ? "cursor-not-allowed opacity-65" : undefined}
+          >
+            {category.label}
+          </Chip>
+        ))}
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-bg to-transparent"
+      />
     </div>
   );
 }

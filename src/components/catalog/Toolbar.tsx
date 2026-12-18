@@ -50,11 +50,7 @@ export function Toolbar({
             onChange={onQueryChange}
             inputRef={searchInputRef}
             disabled={controlsDisabled}
-            placeholder={
-              controlsDisabled
-                ? "Search by title (activates in Stage 5)"
-                : "Search products by title..."
-            }
+            placeholder="Search products by title..."
           />
 
           <div className="flex items-center justify-between gap-3 sm:justify-end">
