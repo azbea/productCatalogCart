@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { parseSortOption } from "@/lib/catalog/selectors";
 import { cn } from "@/lib/utils/cn";
 
 export type SortOption = "featured" | "price-asc" | "price-desc" | "title-asc";
@@ -25,7 +26,7 @@ export function SortSelect({
         id="catalog-sort"
         value={value}
         disabled={disabled}
-        onChange={(event) => onChange(event.target.value as SortOption)}
+        onChange={(event) => onChange(parseSortOption(event.target.value))}
         className={cn(
           "h-11 appearance-none rounded-[var(--radius-control)] border border-line-strong bg-surface pl-3.5 pr-9 text-sm font-medium text-ink transition-colors cursor-pointer",
           "focus:border-accent focus:outline-none",

@@ -8,18 +8,16 @@ export interface CatalogFilterInput {
   sort: SortOption;
 }
 
-const VALID_SORTS = new Set<SortOption>([
-  "featured",
-  "price-asc",
-  "price-desc",
-  "title-asc",
-]);
-
 export function parseSortOption(raw: string | null | undefined): SortOption {
-  if (raw && VALID_SORTS.has(raw as SortOption)) {
-    return raw as SortOption;
+  switch (raw) {
+    case "featured":
+    case "price-asc":
+    case "price-desc":
+    case "title-asc":
+      return raw;
+    default:
+      return "featured";
   }
-  return "featured";
 }
 
 export function resolveCategorySlug(

@@ -1,6 +1,6 @@
 import { formatCategoryLabel } from "@/lib/format/category";
 import { toCents } from "@/lib/format/money";
-import type { DummyJsonProductDto, Product } from "@/types/product";
+import type { Product } from "@/types/product";
 
 export const PRODUCTS_ENDPOINT = "https://dummyjson.com/products?limit=0";
 
@@ -50,27 +50,26 @@ function normalizeImages(images: unknown, thumbnail: string): string[] {
 export function normalizeProduct(raw: unknown): Product | null {
   if (!isRecord(raw)) return null;
 
-  const dto = raw as unknown as DummyJsonProductDto;
-  if (typeof dto.id !== "number" || !Number.isInteger(dto.id) || dto.id <= 0) {
+  if (typeof raw.id !== "number" || !Number.isInteger(raw.id) || raw.id <= 0) {
     return null;
   }
 
-  const title = nonEmptyString(dto.title);
+  const title = nonEmptyString(raw.title);
   if (!title) return null;
 
-  const rawPrice = dto.price;
+  const rawPrice = raw.price;
   if (typeof rawPrice !== "number" || !Number.isFinite(rawPrice) || rawPrice < 0) {
     return null;
   }
 
-  const category = nonEmptyString(dto.category) ?? "uncategorized";
-  const thumbnail = nonEmptyString(dto.thumbnail) ?? "";
-  const images = normalizeImages(dto.images, thumbnail);
+  const category = nonEmptyString(raw.category) ?? "uncategorized";
+  const thumbnail = nonEmptyString(raw.thumbnail) ?? "";
+  const images = normalizeImages(raw.images, thumbnail);
   const resolvedThumbnail = thumbnail || images[0] || "";
 
-  const stock = Math.max(0, Math.floor(finiteNumber(dto.stock, 0)));
-  const rating = Math.min(5, Math.max(0, finiteNumber(dto.rating, 0)));
-  const rawDiscount = dto.discountPercentage;
+  const stock = Math.max(0, Math.floor(finiteNumber(raw.stock, 0)));
+  const rating = Math.min(5, Math.max(0, finiteNumber(raw.rating, 0)));
+  const rawDiscount = raw.discountPercentage;
   const discountPercentage =
     typeof rawDiscount === "number" &&
     Number.isFinite(rawDiscount) &&
@@ -78,15 +77,15 @@ export function normalizeProduct(raw: unknown): Product | null {
       ? rawDiscount
       : undefined;
 
-  const brand = nonEmptyString(dto.brand);
+  const brand = nonEmptyString(raw.brand);
   const description =
-    nonEmptyString(dto.description) ?? "No description available.";
+    nonEmptyString(raw.description) ?? "No description available.";
   const availabilityStatus =
-    nonEmptyString(dto.availabilityStatus) ??
+    nonEmptyString(raw.availabilityStatus) ??
     (stock === 0 ? "Out of Stock" : stock <= 5 ? "Low Stock" : "In Stock");
 
   return {
-    id: dto.id,
+    id: raw.id,
     title,
     priceCents: toCents(rawPrice),
     category,

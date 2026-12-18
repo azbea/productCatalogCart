@@ -6,7 +6,8 @@ import {
   useEffect,
   useMemo,
   useReducer,
-  useState,
+  useRef,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import {
@@ -38,23 +39,29 @@ export interface CartContextValue {
 
 export const CartContext = createContext<CartContextValue | null>(null);
 
+const emptySubscribe = () => () => {};
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, INITIAL_CART_STATE);
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+  const hasRestoredRef = useRef(false);
 
   // Restore cart strictly post-mount to keep SSR and initial client markup identical.
   useEffect(() => {
     const restored = readCartFromStorage();
+    hasRestoredRef.current = true;
     if (restored.length > 0) {
       dispatch({ type: "SET_ITEMS", items: restored });
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHydrated(true);
   }, []);
 
-  // Persist changes only after hydration completes so initial empty state never overwrites storage.
+  // Persist changes only after restore completes so initial empty state never overwrites storage.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !hasRestoredRef.current) return;
     writeCartToStorage(state.items);
   }, [hydrated, state.items]);
 
