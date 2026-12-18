@@ -11,7 +11,7 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { useEffect, useState, type KeyboardEvent, type RefObject } from "react";
+import { useState, type KeyboardEvent, type RefObject } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -48,13 +48,6 @@ function QuickViewBody({
 }: QuickViewBodyProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [amount, setAmount] = useState(1);
-  const [justAdded, setJustAdded] = useState(false);
-
-  useEffect(() => {
-    if (!justAdded) return;
-    const timer = window.setTimeout(() => setJustAdded(false), 1400);
-    return () => window.clearTimeout(timer);
-  }, [justAdded]);
 
   const galleryImages =
     product.images.length > 0
@@ -68,6 +61,7 @@ function QuickViewBody({
   );
   const activeSrc = galleryImages[activeIndex] ?? product.thumbnail;
 
+  const inCart = quantityInCart > 0;
   const remainingStock = Math.max(0, product.stock - quantityInCart);
   const clampedAmount =
     remainingStock > 0 ? Math.min(amount, remainingStock) : 0;
@@ -88,8 +82,12 @@ function QuickViewBody({
   const handleAdd = () => {
     if (remainingStock <= 0 || clampedAmount <= 0) return;
     onAddToCart(product, clampedAmount);
-    setJustAdded(true);
     setAmount(1);
+  };
+
+  const handleGoToCart = () => {
+    onClose();
+    onOpenCart();
   };
 
   const isOutOfStock = product.stock <= 0;
@@ -261,92 +259,71 @@ function QuickViewBody({
           </div>
 
           <div className="mt-8 border-t border-line pt-5">
-            {quantityInCart > 0 && (
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            {inCart ? (
+              <div className="flex flex-col gap-3">
                 <p className="text-xs font-medium text-ink-muted">
-                  {quantityInCart} in cart
-                  {remainingStock > 0
-                    ? ` · ${remainingStock} more available`
-                    : " · maximum stock reached"}
+                  {quantityInCart}{" "}
+                  {quantityInCart === 1 ? "unit" : "units"} added to cart
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenCart();
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent transition-opacity hover:opacity-80 cursor-pointer"
-                >
-                  <span>Go to cart</span>
-                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            )}
-
-            <div className="flex items-center gap-3">
-              <div className="inline-flex h-12 items-center rounded-full border border-line-strong bg-bg px-0.5">
-                <button
-                  type="button"
-                  disabled={remainingStock === 0 || clampedAmount <= 1}
-                  onClick={() => setAmount((prev) => Math.max(1, prev - 1))}
-                  aria-label="Decrease quantity to add"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                >
-                  <Minus aria-hidden="true" className="h-3.5 w-3.5" />
-                </button>
-
-                <span
-                  aria-live="polite"
-                  className="min-w-8 text-center text-sm font-semibold tabular-nums text-ink"
-                >
-                  {clampedAmount}
-                </span>
-
-                <button
-                  type="button"
-                  disabled={
-                    remainingStock === 0 || clampedAmount >= remainingStock
-                  }
-                  onClick={() =>
-                    setAmount((prev) => Math.min(remainingStock, prev + 1))
-                  }
-                  aria-label="Increase quantity to add"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                >
-                  <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              {remainingStock === 0 && quantityInCart > 0 ? (
                 <Button
                   variant="secondary"
                   size="lg"
                   pill
                   fullWidth
-                  onClick={() => {
-                    onClose();
-                    onOpenCart();
-                  }}
+                  onClick={handleGoToCart}
                 >
                   <Check aria-hidden="true" className="h-4 w-4 text-accent" />
                   <span>Added · Go to cart</span>
-                  <ArrowRight aria-hidden="true" className="h-4 w-4 text-ink-muted" />
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-4 w-4 text-ink-muted"
+                  />
                 </Button>
-              ) : (
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <div className="inline-flex h-12 items-center rounded-full border border-line-strong bg-bg px-0.5">
+                  <button
+                    type="button"
+                    disabled={isOutOfStock || clampedAmount <= 1}
+                    onClick={() => setAmount((prev) => Math.max(1, prev - 1))}
+                    aria-label="Decrease quantity to add"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                  >
+                    <Minus aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+
+                  <span
+                    aria-live="polite"
+                    className="min-w-8 text-center text-sm font-semibold tabular-nums text-ink"
+                  >
+                    {clampedAmount}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={
+                      isOutOfStock || clampedAmount >= remainingStock
+                    }
+                    onClick={() =>
+                      setAmount((prev) => Math.min(remainingStock, prev + 1))
+                    }
+                    aria-label="Increase quantity to add"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                  >
+                    <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
                 <Button
-                  variant={justAdded ? "secondary" : "primary"}
+                  variant="primary"
                   size="lg"
                   pill
                   fullWidth
                   disabled={isOutOfStock}
                   onClick={handleAdd}
                 >
-                  {justAdded ? (
-                    <>
-                      <Check aria-hidden="true" className="h-4 w-4 text-accent" />
-                      <span>Added to cart</span>
-                    </>
-                  ) : isOutOfStock ? (
+                  {isOutOfStock ? (
                     <span>Out of stock</span>
                   ) : (
                     <>
@@ -359,8 +336,8 @@ function QuickViewBody({
                     </>
                   )}
                 </Button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
