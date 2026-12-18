@@ -51,7 +51,7 @@ export function AnnouncementBar() {
           <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-2 text-xs sm:px-8">
             <span className="hidden sm:inline-block w-8" aria-hidden="true" />
             <p className="text-center font-medium tracking-wide">
-              Demo storefront · Live catalog powered by DummyJSON
+              I finished the requested demo within 48 hours
             </p>
             <button
               type="button"
